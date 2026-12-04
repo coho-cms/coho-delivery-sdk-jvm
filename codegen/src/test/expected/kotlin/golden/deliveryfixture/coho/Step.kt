@@ -2,8 +2,10 @@
 
 package golden.deliveryfixture.coho
 
+import com.cohocms.delivery.Asset
 import com.cohocms.delivery.EntryReader
 import com.cohocms.delivery.ItemBase
+import com.cohocms.delivery.Linked
 
 /** Step. A repeater item, stored in the entry that holds it. */
 class Step(entry: EntryReader) : ItemBase(entry)
@@ -13,4 +15,10 @@ class Step(entry: EntryReader) : ItemBase(entry)
 
     /** minutes */
     val minutes: Long? = entry.integer("minutes")
+
+    /** image. Accepts image/\*. Null where the asset it linked is gone. */
+    val image: Asset? = entry.asset("image")
+
+    /** related */
+    val related: Linked<Article>? = entry.link("related", Article::class.java)
 }

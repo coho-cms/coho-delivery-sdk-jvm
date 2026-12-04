@@ -73,7 +73,7 @@ class Coho @JvmOverloads constructor(config: ContentConfig, options: ClientOptio
 
         /** Where these types came from, for reporting which release a build was made from. */
         @JvmField
-        val SOURCE = Source("01920000-0000-7000-8000-00000000c0b1", "v0.0.1", true, "sha256:ed868aed4b308ab4aba412cf98fbaef3ba005e0fd5d25173f11eb17015242d90", "1.7")
+        val SOURCE = Source("01920000-0000-7000-8000-00000000c0b1", "v0.0.1", true, "sha256:d42f63fc85f0af5ad8aeaa6a88edc577eb9f1509d364a6a33ae2631af1658b7f", "1.8")
 
         /** The types an entry can be: every content type that is not abstract. */
         @JvmField

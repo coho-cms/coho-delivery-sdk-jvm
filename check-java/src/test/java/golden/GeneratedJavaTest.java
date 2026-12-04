@@ -101,6 +101,24 @@ class GeneratedJavaTest
     }
 
     @Test
+    void anItemsAssetIsEmbeddedAndItsReferenceFollowedAndAGoneAssetIsNull()
+    {
+        // figure-4's steps each link an image and a reference: the second's image is gone, its reference absent.
+        Figure figure = coho().figure().byId("00000000-0000-7000-8000-0000000000f4", new ReadOptions(1, null));
+        assertNotNull(figure);
+        List<Step> steps = figure.getSteps();
+
+        assertEquals("chain-1", assertInstanceOf(Article.class, steps.get(0).getRelated().getValue()).getSlug());
+        Linked<Article> absent = steps.get(1).getRelated();
+        assertInstanceOf(Linked.Unresolved.class, absent);
+        assertEquals("absent", ((Linked.Unresolved) absent).getReason());
+        assertNotNull(steps.get(0).getImage());
+        assertEquals("00000000-0000-7000-8000-0000000000e1", steps.get(0).getImage().getId());
+        assertTrue(steps.get(0).getImage().getUrl().endsWith("/Bridge%20at%20dusk.jpg"));
+        assertNull(steps.get(1).getImage());
+    }
+
+    @Test
     void listsAndLocalizedItemFieldsReadInTheRequestedLocale()
     {
         Figure figure = coho().figure().byId("00000000-0000-7000-8000-0000000000f3", ReadOptions.DEFAULT.withLocale("de-DE"));

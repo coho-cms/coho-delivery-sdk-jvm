@@ -2,8 +2,10 @@
 
 package golden.deliveryfixture.coho;
 
+import com.cohocms.delivery.Asset;
 import com.cohocms.delivery.EntryReader;
 import com.cohocms.delivery.ItemBase;
+import com.cohocms.delivery.Linked;
 import org.jspecify.annotations.Nullable;
 
 /** Step. A repeater item, stored in the entry that holds it. */
@@ -11,12 +13,16 @@ public final class Step extends ItemBase
 {
     private final @Nullable String label;
     private final @Nullable Long minutes;
+    private final @Nullable Asset image;
+    private final @Nullable Linked<Article> related;
 
     public Step(EntryReader entry)
     {
         super(entry);
         this.label = entry.text("label");
         this.minutes = entry.integer("minutes");
+        this.image = entry.asset("image");
+        this.related = entry.link("related", Article.class);
     }
 
     /** label. Null where the locale has no translation. */
@@ -29,5 +35,17 @@ public final class Step extends ItemBase
     public @Nullable Long getMinutes()
     {
         return minutes;
+    }
+
+    /** image. Accepts image/*. Null where the asset it linked is gone. */
+    public @Nullable Asset getImage()
+    {
+        return image;
+    }
+
+    /** related */
+    public @Nullable Linked<Article> getRelated()
+    {
+        return related;
     }
 }

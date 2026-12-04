@@ -73,6 +73,21 @@ class GeneratedKotlinTest
     }
 
     @Test
+    fun `an item's asset is embedded and its reference followed, and a gone asset is null`()
+    {
+        // figure-4's steps each link an image and a reference: the second's image is gone, its reference absent.
+        val figure = coho().figure.byId("00000000-0000-7000-8000-0000000000f4", ReadOptions(depth = 1))!!
+        val steps: List<Step> = figure.steps
+
+        assertEquals("chain-1", assertIs<Article>(steps[0].related?.value).slug)
+        assertEquals(Linked.Unresolved("00000000-0000-7000-8000-0000000000ff", "absent"), steps[1].related)
+        val image = steps[0].image!!
+        assertEquals("00000000-0000-7000-8000-0000000000e1", image.id)
+        assertTrue(image.url!!.endsWith("/Bridge%20at%20dusk.jpg"))
+        assertNull(steps[1].image)
+    }
+
+    @Test
     fun `lists and localized item fields read in the requested locale`()
     {
         val figure = coho().figure.byId("00000000-0000-7000-8000-0000000000f3", ReadOptions(locale = "de-DE"))!!

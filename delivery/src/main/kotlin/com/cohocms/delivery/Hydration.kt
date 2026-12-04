@@ -272,7 +272,7 @@ class EntryReader internal constructor(
         {
             return wrong(field, "a link")
         }
-        return pass.resolve(owner, field, node.asText(), type)
+        return pass.resolve(owner, "$prefix$field", node.asText(), type)
     }
 
     /** A reference the type always has: when missing, an `absent` stub. */
@@ -288,7 +288,7 @@ class EntryReader internal constructor(
             report("unexpected-value", field, "has one link in '$field', where its type has several")
             return emptyList()
         }
-        return node.mapNotNull { if (it.isTextual) pass.resolve(owner, field, it.asText(), type) else wrong(field, "a link") }
+        return node.mapNotNull { if (it.isTextual) pass.resolve(owner, "$prefix$field", it.asText(), type) else wrong(field, "a link") }
     }
 
     /* ASSETS */

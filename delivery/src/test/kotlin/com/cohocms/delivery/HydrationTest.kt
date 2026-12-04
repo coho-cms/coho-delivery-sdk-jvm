@@ -306,6 +306,44 @@ class HydrationTest
     }
 
     @Test
+    fun `a reference inside an item is followed at any depth, and a cycle through items is a cycle stub`()
+    {
+        // h1's tile links h2, whose tile links h1 back; t2, inside t1, links h3, and t4 links h4, which is past depth.
+        val json = Spec.mapper.readTree(
+            """{"roots":["h1"],"entries":{
+                "h1":{"id":"h1","slug":"one","type":"hub","fields":{"tiles":[
+                    {"_id":"t1","_type":"tile","related":"h2","inner":[{"_id":"t2","_type":"tile","related":"h3"},{"_id":"t4","_type":"tile","related":"h4"}]}]}},
+                "h2":{"id":"h2","slug":"two","type":"hub","fields":{"tiles":[{"_id":"t3","_type":"tile","related":"h1"}]}},
+                "h3":{"id":"h3","slug":"three","type":"hub","fields":{"tiles":[]}}},
+                "unresolved":{"h4":"depth"}}""",
+        )
+        val (roots, issues) = hydrated(EntryGraph.of(json), factories + mapOf("hub" to EntryFactory(::Hub), "tile" to EntryFactory(::Tile)))
+
+        val first = assertIs<Hub>(roots.single()).tiles.single()
+        val second = assertIs<Hub>(first.related?.value)
+        assertEquals("two", second.slug)
+        assertEquals(Linked.Unresolved("h1", "cycle"), second.tiles.single().related)
+        assertEquals("three", assertIs<Hub>(first.inner[0].related?.value).slug)
+        assertEquals(Linked.Unresolved("h4", "depth"), first.inner[1].related)
+        assertTrue(issues.isEmpty())
+    }
+
+    @Test
+    fun `a link an item has that delivery neither returned nor reported is reported at the item's own path`()
+    {
+        val json = Spec.mapper.readTree(
+            """{"roots":["h1"],"entries":{
+                "h1":{"id":"h1","slug":"one","type":"hub","fields":{"tiles":[
+                    {"_id":"t1","_type":"tile","related":"h9"},{"_id":"t5","_type":"tile","related":"h9"}]}}},
+                "unresolved":{}}""",
+        )
+        val (roots, issues) = hydrated(EntryGraph.of(json), factories + mapOf("hub" to EntryFactory(::Hub), "tile" to EntryFactory(::Tile)))
+
+        assertEquals(listOf(Linked.Unresolved("h9", "absent"), Linked.Unresolved("h9", "absent")), assertIs<Hub>(roots.single()).tiles.map { it.related })
+        assertEquals(listOf("unlisted-link tiles/0/related", "unlisted-link tiles/1/related"), issues.map { "${it.kind} ${it.field}" })
+    }
+
+    @Test
     fun `a typed reader reads its type, and reports each issue once for its life`()
     {
         val issues = mutableListOf<Issue>()
@@ -366,4 +404,17 @@ class HydrationTest
 class Narrow(entry: EntryReader) : Article(entry)
 {
     val narrowed: List<Linked<Figure>> = entry.links("related", Figure::class.java)
+}
+
+/** An entry whose tiles link to other hubs. */
+class Hub(entry: EntryReader) : EntryBase(entry)
+{
+    val tiles: List<Tile> = entry.items("tiles", Tile::class.java)
+}
+
+/** A repeater item with a reference, and tiles inside it that have one too (type model 1.8). */
+class Tile(item: EntryReader) : ItemBase(item)
+{
+    val related: Linked<Hub>? = item.link("related", Hub::class.java)
+    val inner: List<Tile> = item.items("inner", Tile::class.java)
 }
